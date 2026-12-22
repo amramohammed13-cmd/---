@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حكايات من نور</title>
+<meta name="claude:search" content="دروس تفاعلية في اللغة العربية مرسومة بآلاف النقاط المضيئة فوق بحر ليلي: الجذر والاشتقاق، الحال، صار، الاستعارة، التشبيه، والفاعل. يضغط الطالب زر التحويل فتتحول اللوحة، ويجيب عن أسئلة قصيرة، ويكتب كلمة فترسمها النجوم. Interactive WebGL particle lessons for Arabic grammar and rhetoric.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Amiri:wght@400;700&family=Cairo:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#f6efe2;--dim:#b9c3cf;--acc:#ffcf87;--panel:rgba(8,18,32,.74);--line:rgba(200,215,230,.28)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#050c18;color:var(--ink);font:500 16px/1.7 Cairo,Tahoma,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-4px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+main{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;pointer-events:none;padding:22px max(20px,2.4vw) 16px;gap:12px}
+main>*{pointer-events:none}
+main button,main form,.quiz,.tabs{pointer-events:auto}
+.text{width:min(390px,38vw);align-self:start;max-height:100%;overflow:auto;transition:opacity .5s;text-shadow:0 1px 8px #050c18,0 0 2px #050c18}
+.busy .text{opacity:.15}
+.subj{color:var(--acc);font-size:15px;margin:0}
+h1{font:700 clamp(36px,3.5vw,46px)/1.5 "Aref Ruqaa",Amiri,serif;margin:8px 0 6px}
+.verse{font:400 clamp(20px,2vw,25px)/1.95 Amiri,serif;margin:0}
+.ref{color:var(--dim);font-size:14px;margin:0 0 12px}
+#story{margin:0 0 14px;max-width:38em}
+.pill{min-height:44px;padding:6px 20px;border-radius:24px;border:1px solid var(--acc);background:var(--panel);font-weight:700}
+form{margin-top:16px}form label{display:block;color:var(--dim);font-size:14px;margin-bottom:4px}form div{display:flex;gap:8px;max-width:340px}
+input{flex:1;min-height:44px;font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:4px 16px}
+.quiz:not([hidden])+form{display:none}
+.quiz{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-shadow:none}
+.quiz p{margin:0 0 10px}.quiz .q{font-weight:700}
+.quiz .n{color:var(--dim);font-size:14px;margin:0 0 4px}
+.opts{display:grid;gap:8px;margin-bottom:10px}
+.opts button{min-height:44px;text-align:start;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05)}
+.opts .ok{border-color:#7fe0a8;background:rgba(70,190,120,.24)}
+.opts .no{border-color:#ff9c86;background:rgba(220,90,70,.24)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:16px}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:4px}
+.tabs button{flex:none;min-height:44px;padding:4px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--dim)}
+.tabs [aria-current=true]{color:var(--ink);border-color:var(--acc)}
+#turn{width:92px;height:92px;border-radius:50%;border:2px solid var(--acc);background:radial-gradient(circle at 50% 35%,rgba(255,220,160,.26),var(--panel) 70%);font:700 27px/1 "Aref Ruqaa",Amiri,serif;padding:0 0 8px}
+#turn:disabled{opacity:.45;cursor:default}
+.side{display:flex;justify-content:flex-end;align-items:center;gap:12px;color:var(--dim);font-size:14px}
+.hint{background:var(--panel);border-radius:10px;padding:4px 12px}
+.side button{min-height:44px;padding:4px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);white-space:nowrap}
+.lab{position:fixed;left:0;top:0;font:700 17px/1.2 Cairo,sans-serif;pointer-events:none;white-space:nowrap;text-shadow:0 0 6px #050c18,0 0 3px #050c18;opacity:0;transition:opacity .6s}
+[hidden]{display:none!important}
+#nogl{position:fixed;inset:auto 20px 130px;text-align:center}
+@media(max-width:820px){
+ main{padding:14px 16px 10px}
+ .text{width:100%}h1{font-size:36px}.verse{font-size:20px;line-height:1.8}.ref{margin-bottom:4px}
+ #story{font-size:15px;line-height:1.6;margin-bottom:8px}
+ .quiz{position:fixed;left:16px;right:16px;bottom:168px;max-height:56vh;overflow:auto;background:rgba(8,18,32,.94)}
+ .bar{grid-template-columns:minmax(0,1fr) auto;gap:8px 12px}.tabs{grid-column:1/-1;order:3}.side{order:0;justify-content:flex-start}.hint{display:none}form{position:fixed;left:16px;right:112px;bottom:88px;margin:0}form div{max-width:none}form .pill{padding:6px 14px}.side{display:none}form label{position:absolute;opacity:0;pointer-events:none}
+ #turn{width:80px;height:80px;font-size:24px}
+}
+@media(max-height:620px) and (min-width:821px){h1{font-size:36px}.verse{font-size:19px}#story{font-size:15px;line-height:1.55}#turn{width:72px;height:72px;font-size:22px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="gl" tabindex="0" role="img" aria-label="لوحة ثلاثية الأبعاد من نقاط مضيئة فوق بحر ليلي"></canvas>
+<div id="labs" aria-hidden="true"></div>
+<p id="nogl" hidden>جهازك لا يدعم الرسم ثلاثي الأبعاد، لكن النصوص والأسئلة تعمل كاملة.</p>
+<main>
+ <section class="text">
+  <p class="subj" id="subj"></p>
+  <h1 id="ttl"></h1>
+  <p class="verse" id="verse"></p>
+  <p class="ref" id="ref"></p>
+  <p id="story" aria-live="polite"></p>
+  <button class="pill" id="ask">اختبر فهمك</button>
+  <div class="quiz" id="quiz" hidden></div>
+  <form id="own"><label for="w">اكتب كلمة لترسمها النجوم</label><div><input id="w" maxlength="12" autocomplete="off" placeholder="اكتب كلمتك"><button class="pill">ارسمها</button></div></form>
+ </section>
+ <div class="bar">
+  <nav class="tabs" id="tabs" aria-label="اللوحات"></nav>
+  <button id="turn">حوِّل</button>
+  <div class="side"><span class="hint">اسحب لتدور حول اللوحة، والمس البحر ليتموّج</span><button id="full">ملء الشاشة</button></div>
+ </div>
+</main>
+<script>
+{
+/* ===== المحتوى: عدّل النصوص والأسئلة هنا فقط =====
+   ok هو رقم الإجابة الصحيحة، ويبدأ العد من 0 */
+const SCENES=[
+{id:'root',name:'الجذر',subj:'اللغة العربية: الصرف',title:'ثلاثة أحرف تلد كلمات',
+ verse:'﴿اقْرَأْ بِاسْمِ رَبِّكَ الَّذِي خَلَقَ﴾',ref:'سورة العلق، الآية 1',
+ a:'هذه أحرف الجذر الثلاثي: ك، ت، ب. منها تتولد كلمات كثيرة يجمعها معنى الكتابة. اضغط «حوِّل» لتراها.',
+ b:'أحرف الجذر باقية باللون الذهبي، والأحرف الزائدة باللون الأزرق. كاتب: اسم فاعل، مكتوب: اسم مفعول، مكتبة: اسم مكان.',
+ qs:[{q:'ما الأحرف الزائدة على الجذر في كلمة «مكتوب»؟',o:['الميم والواو','الكاف والتاء','التاء والباء'],ok:0,w:'الجذر (ك ت ب)، فالزائد هو الميم والواو.'},
+ {q:'ما نوع المشتق في كلمة «كاتب»؟',o:['اسم مفعول','اسم فاعل','اسم مكان'],ok:1,w:'جاءت على وزن «فاعل»، وتدل على من قام بالفعل.'},
+ {q:'أي كلمة ليست من الجذر (ك ت ب)؟',o:['كتابة','مكتبة','كبير'],ok:2,w:'«كبير» جذرها (ك ب ر).'}],
+ act:'نشاط صفي: اختر جذرًا مثل (ع ل م)، واكتب مع مجموعتك 5 كلمات منه، وميّز الأحرف الزائدة بلون مختلف.'},
+{id:'palm',name:'الحال',subj:'اللغة العربية: النحو',title:'النخلة تصف حالها',
+ verse:'﴿وَالنَّخْلَ بَاسِقَاتٍ لَهَا طَلْعٌ نَضِيدٌ﴾',ref:'سورة ق، الآية 10',
+ a:'النواة ساكنة. لو سألنا: كيف نمت النخلة؟ لاحتجنا إلى كلمة تصف هيئتها. هذه الكلمة هي «الحال». اضغط «حوِّل» لتنمو.',
+ b:'نمت النخلةُ باسقةً. «باسقةً» حال منصوبة تجيب عن سؤال: كيف؟ وفي الآية «باسقاتٍ» حال منصوبة بالكسرة، لأنها جمع مؤنث سالم.',
+ qs:[{q:'عن أي سؤال تجيب الحال؟',o:['متى؟','كيف؟','أين؟'],ok:1,w:'الحال تبيّن هيئة صاحبها، فتجيب عن «كيف؟».'},
+ {q:'ما علامة نصب «باسقاتٍ» في الآية الكريمة؟',o:['الكسرة نيابة عن الفتحة','الفتحة الظاهرة','الياء'],ok:0,w:'جمع المؤنث السالم يُنصب بالكسرة نيابة عن الفتحة.'},
+ {q:'ما الحال في جملة «عاد الطالبُ مسرورًا»؟',o:['عاد','الطالبُ','مسرورًا'],ok:2,w:'كيف عاد الطالب؟ مسرورًا.'}],
+ act:'نشاط صفي: يمثّل طالب حركة أمام زملائه، ويصفونه بجملة فيها حال، مثل: دخل زيدٌ مبتسمًا.'},
+{id:'moon',name:'صار',subj:'اللغة العربية: كان وأخواتها',title:'صار الهلالُ بدرًا',
+ verse:'﴿وَالْقَمَرَ قَدَّرْنَاهُ مَنَازِلَ حَتَّىٰ عَادَ كَالْعُرْجُونِ الْقَدِيمِ﴾',ref:'سورة يس، الآية 39',
+ a:'الهلالُ بدرٌ؟ الجملة الاسمية وحدها لا تخبرنا أن شيئًا تغيّر. نحتاج إلى فعل يدل على التحوّل. اضغط «حوِّل» وراقب المعنى.',
+ b:'صار الهلالُ بدرًا. دخلت «صار» على المبتدأ والخبر، فرفعت الأول وسُمّي اسمها، ونصبت الثاني وسُمّي خبرها، وأفادت التحوّل.',
+ qs:[{q:'ما المعنى الذي تفيده «صار»؟',o:['النفي','التحوّل من حال إلى حال','الاستمرار'],ok:1,w:'صار الهلال بدرًا: تحوّل من هلال إلى بدر.'},
+ {q:'أدخل «صار» على: «الماءُ ثلجٌ».',o:['صار الماءُ ثلجًا','صار الماءَ ثلجٌ','صار الماءِ ثلجٍ'],ok:0,w:'اسم صار مرفوع، وخبرها منصوب.'},
+ {q:'أي فعل من أخوات «كان»؟',o:['كتبَ','قرأَ','أصبحَ'],ok:2,w:'من أخواتها: أصبح، أمسى، ظل، بات، صار، ليس.'}],
+ act:'نشاط صفي: اذكر 5 أشياء تتحوّل في الطبيعة، واكتبها بجمل تبدأ بـ«صار»، ثم اضبط أواخر الكلمات.'},
+{id:'pearl',name:'الاستعارة',subj:'اللغة العربية: البلاغة والشعر',title:'لغة في صَدَفة',
+ verse:'أنا البحرُ في أحشائِهِ الدرُّ كامنٌ … فهل ساءَلوا الغوّاصَ عن صَدَفاتي',ref:'حافظ إبراهيم، على لسان اللغة العربية',
+ a:'صَدَفة مغلقة لا يعرف قيمتها إلا من غاص إليها. هكذا تتحدث لغتنا عن نفسها في هذا البيت. اضغط «حوِّل» لترى الدرّ الكامن.',
+ b:'الدرّ في البيت هو كلمات اللغة وجمالها. شبّهت العربية نفسها بالبحر: «أنا البحر»، وهو تشبيه بليغ. وحُذف المشبه في «الدرّ»، فهو استعارة.',
+ qs:[{q:'من المتكلم في البيت بقوله: «أنا البحر»؟',o:['اللغة العربية','الغوّاص','الشاعر عن نفسه'],ok:0,w:'جعل الشاعر اللغة العربية تتحدث عن نفسها.'},
+ {q:'ما معنى «كامن» في البيت؟',o:['ضائع','مكسور','مختبئ مستتر'],ok:2,w:'كمن الشيء: اختفى واستتر.'},
+ {q:'لماذا يُعدّ «أنا البحر» تشبيهًا بليغًا؟',o:['لأنه طويل','لحذف الأداة ووجه الشبه','لأنه في الشعر'],ok:1,w:'التشبيه البليغ يُحذف منه أداة التشبيه ووجه الشبه.'}],
+ act:'نشاط صفي: غُص في المعجم، وأخرج كلمة جميلة لا يعرفها زملاؤك، واشرحها لهم في جملة.'},
+{id:'star',name:'التشبيه',subj:'اللغة العربية: البلاغة',title:'خيط من المعنى',
+ verse:'﴿وَعَلَامَاتٍ وَبِالنَّجْمِ هُمْ يَهْتَدُونَ﴾',ref:'سورة النحل، الآية 16',
+ a:'نجوم متناثرة بلا رابط، مثل كلمات بلا جملة. التشبيه يصل بين شيئين بخيط من المعنى. اضغط «حوِّل» لترى الخيط.',
+ b:'العلمُ كالنجمِ في الهداية. العلم: مشبه، والكاف: أداة، والنجم: مشبه به، والهداية: وجه الشبه. وهنا يقودنا خط الدب الأكبر إلى النجم القطبي.',
+ qs:[{q:'ما أداة التشبيه في «العلمُ كالنجمِ في الهداية»؟',o:['في','الهداية','الكاف'],ok:2,w:'من أدوات التشبيه: الكاف، كأنّ، مثل، يشبه.'},
+ {q:'ما وجه الشبه في الجملة نفسها؟',o:['الهداية','العلم','النجم'],ok:0,w:'وجه الشبه هو الصفة المشتركة بين العلم والنجم.'},
+ {q:'أي جملة فيها تشبيه؟',o:['طلع القمر مبكرًا','كأنّ الكتابَ صديقٌ','قرأت كتابًا مفيدًا'],ok:1,w:'«كأنّ» أداة تشبيه، والكتاب مشبه، والصديق مشبه به.'}],
+ act:'نشاط صفي: أكمل «معلمي كـ...» بثلاث طرائق، وحدّد أركان التشبيه في كل جملة.'},
+{id:'dhow',name:'الفاعل',subj:'اللغة العربية: الجملة الفعلية',title:'سفينة الجملة',
+ verse:'ما كلُّ ما يتمنّى المرءُ يُدرِكُهُ … تجري الرياحُ بما لا تشتهي السُّفُنُ',ref:'أبو الطيب المتنبي',
+ a:'هيكل بلا شراع لا يبحر، وكلمات بلا ترابط ليست جملة. الفعل يحتاج إلى فاعل كما تحتاج السفينة إلى ريح. اضغط «حوِّل».',
+ b:'تجري الرياحُ: فعل مضارع مرفوع، ثم فاعل مرفوع بالضمة. فمن الذي جرى؟ الرياح. وصار الشطر مثلًا لمن تأتيه الأيام بغير ما يريد.',
+ qs:[{q:'ما الفاعل في «تجري الرياحُ»؟',o:['تجري','الرياحُ','ضمير مستتر'],ok:1,w:'الفاعل اسم مرفوع يدل على من قام بالفعل.'},
+ {q:'أي ضبط صحيح؟',o:['أبحرتِ السفينةَ','أبحرتِ السفينةِ','أبحرتِ السفينةُ'],ok:2,w:'السفينة فاعل، والفاعل مرفوع.'},
+ {q:'متى نقول: «تجري الرياح بما لا تشتهي السفن»؟',o:['إذا جاءت الأمور بغير ما نريد','إذا اشتد الحر','إذا فزنا في السباق'],ok:0,w:'يُضرب المثل حين لا تأتي الأحداث كما نتمنى.'}],
+ act:'نشاط صفي: اكتب موقفًا قصيرًا من حياتك يناسبه هذا البيت، وضع خطًا تحت كل فاعل فيه.'}];
+
+/* ===== واجهة النصوص والأسئلة ===== */
+const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let own=false,cur=0,side='a',qi=0,score=0,engine=null;
+$('tabs').innerHTML=SCENES.map((s,i)=>`<button data-i="${i}">${s.name}</button>`).join('');
+function paint(){
+ const s=SCENES[cur];
+ $('subj').textContent=s.subj;$('ttl').textContent=s.title;$('verse').textContent=s.verse;$('ref').textContent=s.ref;
+ $('story').textContent=s[side];$('turn').textContent=side==='a'?'حوِّل':'أعِد';
+ for(const b of $('tabs').children)b.setAttribute('aria-current',+b.dataset.i===cur);
+ const t=$('tabs').children[cur],box=$('tabs');box.scrollLeft+=t.getBoundingClientRect().left-box.getBoundingClientRect().left-box.clientWidth/2+t.offsetWidth/2;
+}
+function closeQuiz(){$('quiz').hidden=true;$('ask').hidden=false;$('story').hidden=false}
+function show(i,sd,fromHash){
+ if(engine&&engine.busy())return;
+ own=false;const changed=i!==cur;cur=i;side=sd;
+ if(changed)closeQuiz();
+ if(changed&&!fromHash)try{history.replaceState(null,'','#'+SCENES[i].id)}catch(e){}
+ paint();if(engine)engine.go(SCENES[i].id,sd);
+}
+const flip=()=>show(cur,side==='a'?'b':'a'),step=d=>show((cur+d+SCENES.length)%SCENES.length,'a');
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i,'a')};
+$('turn').onclick=flip;
+$('full').onclick=()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();p?.catch(()=>{$('full').hidden=true})};
+addEventListener('keydown',e=>{
+ if(e.target.id==='w')return;
+ if(e.key==='ArrowLeft')step(1);else if(e.key==='ArrowRight')step(-1);
+ else if(e.key===' '&&!e.target.closest('button')){e.preventDefault();flip()}});
+const fromHash=()=>{const i=SCENES.findIndex(s=>'#'+s.id===location.hash);if(i>=0&&i!==cur)show(i,'a',true)};
+addEventListener('hashchange',fromHash);
+$('ask').onclick=()=>{qi=0;score=0;$('ask').hidden=true;$('story').hidden=true;$('quiz').hidden=false;ask()};
+$('own').onsubmit=e=>{e.preventDefault();const w=$('w').value.replace(/[^\u0621-\u0652 ]/g,'').trim();
+ if(!w){$('w').value='';$('w').placeholder='اكتب كلمة عربية';return}
+ if(!engine||engine.busy())return;closeQuiz();$('w').value='';$('w').blur();side='b';paint();$('turn').textContent='عودة';
+ $('story').textContent=`رسمت النجوم كلمة «${w}». اقرأها بصوت واضح، ثم ضعها في جملة مفيدة.`;own=true;engine.write(w)};
+function btn(t,f,c){const b=document.createElement('button');b.textContent=t;b.className=c||'';b.onclick=f;return b}
+function para(t,c){const p=document.createElement('p');p.textContent=t;p.className=c||'';return p}
+function ask(){
+ const s=SCENES[cur],box=$('quiz');box.replaceChildren();
+ if(qi===s.qs.length){
+  box.append(para(`أجبت إجابة صحيحة عن ${score} من ${s.qs.length}`,'q'),para(s.act));
+  const r=document.createElement('div');r.className='row';
+  r.append(btn('إعادة الأسئلة',()=>{qi=0;score=0;ask()},'pill'),btn('إغلاق',()=>{closeQuiz();$('ask').focus()},'pill'));box.append(r);return}
+ const q=s.qs[qi],o=document.createElement('div');o.className='opts';
+ q.o.forEach((t,i)=>o.append(btn(t,()=>{
+  if(o.dataset.done)return;o.dataset.done=1;
+  o.children[q.ok].classList.add('ok');if(i!==q.ok)o.children[i].classList.add('no');else{score++;engine?.pulse()}
+  const p=para((i===q.ok?'أحسنت! ':'ليست هذه. ')+q.w);p.setAttribute('role','status');
+  const n=btn(qi===s.qs.length-1?'النتيجة':'السؤال التالي',()=>{qi++;ask()},'pill');box.append(p,n);n.focus()})));
+ box.append(para(`السؤال ${qi+1} من ${s.qs.length}`,'n'),para(q.q,'q'),o);
+}
+
+/* ===== الرسم ===== */
+const N=30000,F=8,TAU=Math.PI*2,R=Math.random,mix=(a,b,t)=>a+(b-a)*t;
+const GOLD=[1,.72,.34],BLUE=[.36,.78,1],IVORY=[1,.93,.8],GREEN=[.34,.85,.5],WOOD=[.86,.5,.26],ROSE=[1,.7,.66];
+/* الشكل: لكل نقطة موضع ولون وحجم وتأخير */
+function shape(fn){
+ const a=new Float32Array(N*F);
+ for(let i=0;i<N;i++){const p=fn(i/N,i),c=p[3],l=p[4]??1;a.set([p[0],p[1],p[2],c[0]*l,c[1]*l,c[2]*l,p[5]??1,p[6]??R()],i*F)}
+ return a}
+function parts(list){ /* [[نسبة، دالة]...] */
+ const tot=list.reduce((s,x)=>s+x[0],0);
+ return shape(u=>{let t=u*tot;for(const[w,f]of list){if(t<w)return f(t/w);t-=w}return list.at(-1)[1](R())})}
+const ball=(x,y,z,r,c,l,s)=>()=>{const h=R()*2-1,a=R()*TAU,k=Math.sqrt(1-h*h);return[x+r*k*Math.cos(a),y+r*h,z+r*k*Math.sin(a),c,l,s]};
+const line=(p,q,c,l,j=.015,s=1)=>()=>{const t=R();return[mix(p[0],q[0],t)+(R()-.5)*j*2,mix(p[1],q[1],t)+(R()-.5)*j*2,mix(p[2],q[2],t)+(R()-.5)*j*2,c,l,s]};
+/* كلمة تُلوّن حروفها: root = مواضع أحرف الجذر */
+function word(w,root,cx,cy,cz,h){
+ const c=document.createElement('canvas');c.width=1500;c.height=360;
+ const g=c.getContext('2d',{willReadFrequently:true}),x0=1450;g.direction='rtl';g.textAlign='right';g.textBaseline='alphabetic';g.font='800 170px Cairo,sans-serif';g.fillStyle='#fff';
+ g.fillText(w,x0,210);
+ const ls=[...w],cut=ls.map((_,i)=>g.measureText(ls.slice(0,i+1).join('')+(i<ls.length-1&&!'اودذرزةء '.includes(ls[i])?'\u200d':'')).width);
+ const d=g.getImageData(0,0,1500,360).data,px=[];
+ for(let y=0;y<360;y+=2)for(let x=0;x<1500;x+=2)if(d[(y*1500+x)*4+3]>120){const i=cut.findIndex(k=>x0-x<=k);px.push([x,y,root.includes(i<0?ls.length-1:i)])}
+ const W=g.measureText(w).width,k=Math.min(h/170,6.6/W);
+ return()=>{const p=px[R()*px.length|0]||[0,0,1];return[cx+(p[0]+R()*2-(x0-W/2))*k,cy-(p[1]+R()*2-165)*k,cz+(R()-.5)*.28,p[2]?GOLD:BLUE,.62,.9]}}
+
+const MAKE={
+root:{a:()=>parts([[1,word('ك',[0],2.35,2.9,0,2.7)],[1,word('ت',[0],0,2.9,.3,2.7)],[1,word('ب',[0],-2.35,2.9,0,2.7)]]),
+ b:()=>parts([[1,word('كاتب',[0,2,3],1.95,4.0,-.3,1.2)],[1,word('كتاب',[0,1,3],-1.95,4.0,.2,1.2)],[1,word('مكتوب',[1,2,4],1.95,2.1,.3,1.2)],[1,word('مكتبة',[1,2,3],-1.95,2.1,-.2,1.2)]])},
+palm:{a:()=>shape(()=>{const h=R()*2-1,a=R()*TAU,k=Math.sqrt(1-h*h)*(1-.16*h),gr=Math.exp(-(((a-Math.PI/2)/.2)**2));
+  const r=.78*k*(1-.45*gr),x=r*Math.cos(a),z=r*Math.sin(a),y=h*1.9,t=.38;
+  return[x*Math.cos(t)-y*Math.sin(t),2.75+x*Math.sin(t)+y*Math.cos(t),z,gr>.4?IVORY:WOOD,gr>.4?.5:.42+.25*Math.sin(h*40+a*3),.8]}),
+ b:()=>{const tx=y=>.55*Math.sin(y*.42)-.2,H=4.1,top=[tx(H),H,0];
+  const fr=[...Array(26)].map((_,i)=>({a:i*2.399,up:1.25-1.5*(i/26),L:2.1+.5*R()}));
+  const spine=(f,t)=>{const r=f.L*t*(1-.12*t);return[r,f.up*t*1.5-1.75*t*t]};
+  return parts([[7,u=>{const y=u*H,a=R()*TAU,ring=(y*5.2)%1,r=mix(.26,.17,u)*(1+.28*ring);return[tx(y)+r*Math.cos(a),y+.08,r*Math.sin(a),WOOD,.35+.5*ring,.9,u*.5]}],
+  [19,()=>{const f=fr[R()*26|0],t=Math.sqrt(R()),s=spine(f,t),m=R()<.2,side=R()<.5?-1:1,q=m?0:R()*.5*Math.sin(Math.min(1,t*1.15)*Math.PI*.86+.2);
+   const n=Math.round(t*30)/30,ss=spine(f,m?t:n),o=side*q,rr=ss[0]+q*.55;
+   return[top[0]+rr*Math.cos(f.a)-o*Math.sin(f.a),top[1]+ss[1]-q*.32,rr*Math.sin(f.a)+o*Math.cos(f.a),m?IVORY:GREEN,m?.45:.42+.35*t,.9,.45+.5*t]}],
+  [3.4,()=>{const k=R()*6|0,a=k*1.05+.3,h=R(),q=.24*Math.sin(h*Math.PI)+.03,b=R()*TAU;return[top[0]+Math.cos(a)*.5+q*Math.cos(b),top[1]-.15-h*.95,Math.sin(a)*.5+q*Math.sin(b),[1,.5,.16],.85,1.5,.95]}],
+  [3,()=>{const r=Math.sqrt(R())*1.9,a=R()*TAU;return[r*Math.cos(a)-.2,.3*(1-(r/1.9)**2),r*Math.sin(a)*.8,GOLD,.4,.8]}]])}},
+moon:(()=>{const mk=e=>{let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+  const cr=[...Array(16)].map(()=>{const x=rnd()*1.7-.85,y=rnd()*1.7-.85;return[x,y,.08+rnd()*.24]});const sn=[Math.sin(e),0,-Math.cos(e)];
+  return shape(()=>{const q=Math.sqrt(rnd()),a=rnd()*TAU,x0=q*Math.cos(a),y0=q*Math.sin(a),z0=Math.sqrt(1-q*q);
+   let m=1;for(const c of cr){const d=Math.hypot(x0-c[0],y0-c[1]);if(d<c[2])m*=.5;else if(d<c[2]*1.18)m*=1.35}
+   const lit=x0*sn[0]+z0*sn[2];return[2.25*x0,3.15+2.25*y0,2.25*z0,lit>0?IVORY:BLUE,lit>0?m*(.5+.35*Math.min(1,lit*3)):.07,.95,(1-x0)/2]})};
+  return{a:()=>mk(1.05),b:()=>mk(Math.PI)}})(),
+pearl:(()=>{const mk=op=>{const hz=-1.35,cy=3.3,G=.62;
+  const valve=(up,inn)=>()=>{const a=(R()*2-1)*1.12,r=Math.pow(R(),.6),Q=2.75*(1-.1*a*a*.6)*(1+.012*Math.cos(a*26));
+   let x=Q*r*Math.sin(a)*.92,z=Q*r*Math.cos(a)+.12*(1-r),b=(inn?.62:.72)*Math.sin(Math.PI*r)+(inn?0:.05*Math.cos(a*26)*r),y=up*b;
+   const g=(up>0?op:0)-G,Y=y*Math.cos(g)+z*Math.sin(g),Z=z*Math.cos(g)-y*Math.sin(g);
+   const gl=.5+.5*Math.sin(r*34);return[x,cy+Y,hz+Z,inn?[[.72,.86,1],ROSE,IVORY][(r*5+a*2+9|0)%3]:(R()<.5?WOOD:ROSE),inn?.5:.45+.5*gl,.85,up>0?r*.7:.2]};
+  return parts([[9,valve(1,false)],[4,valve(1,true)],[9,valve(-1,false)],[4,valve(-1,true)],[4,op<1?valve(-1,false):()=>{const p=ball(0,0,0,1,IVORY,.9,1.1)(),q=op>1?.5:.1,l=Math.max(.12,.25+.5*p[1]-.35*p[0]+.4*p[2]);return[p[0]*q,cy-.72+p[1]*q,hz+1.5+p[2]*q,IVORY,op>1?l*1.15:.03,1.1,.9]}]])};
+  return{a:()=>mk(.02),b:()=>mk(1.6)}})(),
+star:(()=>{const S={dub:[11.062,61.75],mer:[11.031,56.38],phe:[11.897,53.69],meg:[12.257,57.03],ali:[12.9,55.96],miz:[13.399,54.93],alk:[13.792,49.31],pol:[2.53,89.26]},P={};
+  for(const k in S){const r=(90-S[k][1])*.135,t=(S[k][0]-18.3)*TAU/24;P[k]=[r*Math.sin(t)+2.25,r*Math.cos(t)+3.1,0]}
+  const L=[['dub','mer'],['mer','phe'],['phe','meg'],['meg','dub'],['meg','ali'],['ali','miz'],['miz','alk']];
+  const st=(k,c,r)=>()=>{const q=R(),d=r*q*q*q,a=R()*TAU,ray=R()<.3,h=(R()*4|0)*TAU/4;return ray?[P[k][0]+Math.cos(h)*r*1.5*q*q,P[k][1]+Math.sin(h)*r*1.5*q*q,(R()-.5)*.03,c,.5,1]:[P[k][0]+d*Math.cos(a),P[k][1]+d*Math.sin(a),(R()-.5)*.1,c,.55,1.1]};
+  const dust=()=>{const x=R()*9-5.7;return[x,.6+R()*6,-1-R()*4,R()<.3?IVORY:BLUE,.2+.5*R(),.7+R()]};
+  return{pts:P,a:()=>shape(()=>{const p=dust();p[2]+=2.5*R();p[4]=.35+.6*R();return p}),
+  b:()=>parts([...['dub','mer','phe','meg','ali','miz','alk'].map(k=>[2,st(k,IVORY,.3)]),[4,st('pol',GOLD,.55)],
+   ...L.map(l=>[.8,line(P[l[0]],P[l[1]],BLUE,.6,.012)]),[2,()=>{const t=Math.floor(R()*28)/28+R()*.014,p=line(P.dub,P.pol,GOLD,.7,.012)();p[0]=mix(P.dub[0],P.pol[0],t);p[1]=mix(P.dub[1],P.pol[1],t);return p}],[7,dust]])}})(),
+dhow:(()=>{const pt=(u,v,sd)=>{const w=.95*Math.pow(1-Math.pow(Math.abs(u),2.4),.75),top=1.15+.75*u*u+(u<0?.25*u*u:0),k=.08+.5*Math.pow(Math.abs(u),4);
+   return[u*(2.35+.75*v*(u<0?1.25:.8)),mix(k,top,v)-.12,sd*w*Math.pow(v,.55)]},sg=()=>R()<.5?-1:1;
+  const rib=()=>{const u=(Math.floor(R()*15)/7-1)*.94+(R()-.5)*.025,p=pt(u,R(),sg());return[...p,WOOD,.7,.95]};
+  const rail=v=>()=>[...pt(R()*2-1,v+(R()-.5)*.02,sg()),GOLD,.75,.95];
+  const sail=(x,H,L,rake)=>{const A=[x-L*.62,1.15+.1*H,0],B=[x+L*.42,1.3+H,0],C=[x+L*.55,1.25,0];
+   return[[7,()=>{let a=R(),b=R();if(a+b>1){a=1-a;b=1-b}const c=1-a-b,seam=Math.abs(((b+c*.9)*9)%1-.5)<.06;
+     return[A[0]*a+B[0]*b+C[0]*c,A[1]*a+B[1]*b+C[1]*c,.95*Math.sqrt(27*a*b*c+.0001)*.8,IVORY,seam?.75:.36,.95,.35+.6*b]}],
+    [.8,line([A[0]-.15,A[1]-.12,0],[B[0]+.1,B[1]+.18,0],WOOD,.8,.03)],[.7,line([x,.4,0],[x-.12+rake,1.2+H*.82,0],WOOD,.8,.035)]]};
+  return{a:()=>parts([[17,rib],[3,rail(0)],[3,rail(1)],[2,rail(.5)],[2.4,()=>{const k=[-1.6,0,1.6][R()*3|0],s=sg(),t=R();return[k+(R()-.5)*.04,t*.95,s*(1.7-t*.85),WOOD,.4,.8]}]]),
+  b:()=>parts([[12,()=>{const v=Math.min(1,(Math.floor(R()*11)+Math.pow(R(),1.7)*.8)/11),p=pt(R()*2-1,v,sg());return[...p,WOOD,.3+.35*R(),.95,.3*R()]}],[2,rail(1)],[1,rail(.88)],
+   ...sail(-.35,3.7,3.5,0),...sail(1.55,2.1,1.7,0).map(([w,f])=>[w*.4,f])])}})()};
+const LABELS={star:[['pol','النجم القطبي'],['dub','الدبّة'],['mer','المراق'],['alk','القائد']]};
+
+function start(){
+ const cv=$('gl'),gl=cv.getContext('webgl',{alpha:false,antialias:false,powerPreference:'high-performance'});
+ if(!gl){$('nogl').hidden=false;return null}
+ const NOISE='vec3 wob(vec3 p,float t){return vec3(sin(p.y*2.1+t)+sin(p.z*3.7-t*.7),sin(p.z*2.3+t*.9)+sin(p.x*3.1+t*.6),sin(p.x*2.7-t*.8)+sin(p.y*3.3+t));}';
+ const WAVE='uniform vec4 rip[4];float wave(vec2 p,float t){float h=.05*sin(p.x*1.1+t*.9)+.045*sin(p.y*1.7-t*1.1+p.x*.4)+.025*sin(p.x*3.1+p.y*2.3+t*1.7);for(int i=0;i<4;i++){float d=distance(p,rip[i].xy),a=t-rip[i].z;if(a>0.&&a<5.)h+=.22*sin(d*6.-a*7.)*exp(-a*.9)*exp(-abs(d-a*1.17)*1.4);}return h;}';
+ const FRAG='precision mediump float;varying vec4 c;void main(){vec2 q=gl_PointCoord*2.-1.;float d=dot(q,q);if(d>1.)discard;gl_FragColor=vec4(c.rgb*c.a*(1.-d)*(1.-d*.5),1.);}';
+ function prog(v,f){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}
+  gl.linkProgram(p);const u={};for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const nm=gl.getActiveUniform(p,i).name;u[nm]=gl.getUniformLocation(p,nm)}return{p,u,a:n=>gl.getAttribLocation(p,n)}}
+ const HEAD='precision highp float;uniform mat4 vp;uniform float t,px;varying vec4 c;';
+ const dustP=prog(HEAD+NOISE+WAVE+`attribute vec3 pa,pb,ca,cb;attribute vec2 sa,sb;uniform float m,mir,glow;
+ void main(){float k=clamp(m*1.7-sb.y*.7,0.,1.);k=k*k*(3.-2.*k);float f=sin(k*3.1416);vec3 p=mix(pa,pb,k);
+ float r=fract(sin(dot(pb.xy+sb.y,vec2(12.98,78.23)))*4375.5);
+ p+=wob(p*.8+r*2.,t*.7)*(.012+f*.42)+f*vec3(sin(r*40.),cos(r*70.)*.7+.3,cos(r*55.))*.6;
+ float a=1.;if(mir>0.){float w=wave(p.xz,t);a=.3*exp(-max(p.y,0.)*.28);p.x+=w*2.2*(.4+p.y*.35);p.y=-abs(p.y)*.92+w;}
+ vec4 q=vp*vec4(p,1.);gl_Position=q;float tw=.82+.18*sin(t*2.+r*60.);
+ c=vec4(mix(ca,cb,k)*(1.+f*.5+glow),a*tw);gl_PointSize=max(1.,mix(sa.x,sb.x,k)*px*(1.+f*.4)/q.w);}`,FRAG);
+ const seaP=prog(HEAD+WAVE+`attribute vec2 g;uniform vec3 tint;uniform float moon;
+ void main(){float h=wave(g,t),h2=wave(g+vec2(.12,.12),t);vec4 q=vp*vec4(g.x,h,g.y,1.);gl_Position=q;
+ float sl=clamp((h-h2)*9.+.35,0.,1.),path=exp(-pow((g.x-moon*max(9.-g.y,0.)*.35)/(.9+max(9.-g.y,0.)*.07),2.));
+ float near=exp(-dot(g,g)*.09);vec3 col=vec3(.1,.3,.46)*(.35+sl*1.3)+vec3(.9,.92,.85)*path*sl*1.3+tint*near*(.12+sl*.32)+vec3(.5,.8,1.)*max(h-.12,0.)*3.;
+ c=vec4(col,exp(min(g.y-9.,0.)*.035)*smoothstep(1.5,5.,q.w));gl_PointSize=max(1.5,1.7*px/q.w);}`,FRAG);
+ const starP=prog(HEAD+`attribute vec4 g;void main(){vec4 q=vp*vec4(g.xyz,1.);gl_Position=q;c=vec4(.8,.88,1.,g.w*(.7+.3*sin(t*1.5+g.x*9.)));gl_PointSize=1.+2.2*g.w*px*.02;}`,FRAG);
+ const skyP=prog('attribute vec2 g;varying vec2 v;void main(){v=g;gl_Position=vec4(g,0.,1.);}',`precision highp float;varying vec2 v;uniform vec3 rt,up,fw,md;uniform vec2 tn,off;uniform float mo,disc;uniform vec3 tint;
+ void main(){vec3 d=normalize(fw+rt*(v.x-off.x)*tn.x+up*(v.y-off.y)*tn.y);float y=d.y;
+ vec3 c=mix(vec3(.05,.12,.2),vec3(.012,.03,.07),smoothstep(0.,.5,y));c+=tint*.05*exp(-abs(y)*9.);if(y<0.)c=mix(vec3(.05,.12,.2)+tint*.05,vec3(.008,.022,.045),smoothstep(0.,.34,-y));
+ float a=acos(clamp(dot(d,md),-1.,1.));c+=mo*exp(min(y,0.)*7.)*(step(0.,y)*vec3(1.,.95,.84)*disc*smoothstep(.036,.033,a)*(.85+.15*sin(d.x*70.)*sin(d.y*90.))+vec3(.5,.62,.75)*.32*exp(-a*7.)+vec3(.3,.4,.55)*.12*exp(-a*2.));
+ gl_FragColor=vec4(c,1.);}`);
+ const buf=d=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,d,gl.DYNAMIC_DRAW);return b};
+ const sea=[];for(let i=0;i<230;i++){const z=16-Math.pow(i/230,1.6)*67;for(let j=0;j<170;j++)sea.push(((j+R())/170-.5)*(16+(16-z)*1.2),z+(R()-.5)*.12)}
+ const stars=[];for(let i=0;i<1300;i++){const a=R()*TAU,h=Math.pow(R(),1.3)*.95+.02,k=Math.sqrt(1-h*h);stars.push(70*k*Math.cos(a),70*h,70*k*Math.sin(a),Math.pow(R(),3)*.9+.12)}
+ const bSea=buf(new Float32Array(sea)),bStar=buf(new Float32Array(stars)),bQuad=buf(new Float32Array([-1,-1,3,-1,-1,3]));
+ const cache={},get=(id,s)=>cache[id+s]??=MAKE[id][s]();
+ const TINT={root:GOLD,palm:GREEN,moon:IVORY,pearl:ROSE,star:BLUE,dhow:GOLD};
+ let from=shape(()=>[(R()*2-1)*7,R()*7,(R()*2-1)*5,BLUE,.12,.8]),to=get(SCENES[cur].id,side),bA=buf(from),bB=buf(to),m=0,dur=calm?.01:3,id=SCENES[cur].id,sd=side;
+ let yaw=0,pit=.16,tyaw=0,tpit=.16,glow=0,mo=0,tint=[...TINT[id]],rips=new Float32Array(16).fill(-99),ri=0,W=1,H=1,view=null;
+ const at=(b,l,n,s,o)=>{gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,gl.FLOAT,false,s*4,o*4)};
+ const labs=(LABELS.star).map(([k,t])=>{const e=document.createElement('span');e.className='lab';e.textContent=t;$('labs').append(e);return[MAKE.star.pts[k],e,k]});
+ document.body.classList.add('busy');$('turn').disabled=true;
+ const FOV=Math.tan(.36);
+ function camera(){
+  const as=W/H,wide=innerWidth>820,off=wide?[-.2,.02]:[0,-.17],need=wide?4.3:4.2,th=FOV;
+  const D=Math.max(wide?10.6:15.5,need/(th*as)/(wide?.74:1)),T=[0,2.55,0];
+  const cp=Math.cos(pit),e=[T[0]+D*cp*Math.sin(yaw),T[1]+D*Math.sin(pit),T[2]+D*cp*Math.cos(yaw)];
+  const f=[-cp*Math.sin(yaw),-Math.sin(pit),-cp*Math.cos(yaw)],r=[Math.cos(yaw),0,-Math.sin(yaw)],u=[r[1]*f[2]-r[2]*f[1],r[2]*f[0]-r[0]*f[2],r[0]*f[1]-r[1]*f[0]];
+  const sx=1/(th*as),sy=1/th,dt=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],n=.1,fr=200,A=(fr+n)/(fr-n),B=-2*fr*n/(fr-n),M=new Float32Array(16);
+  for(let i=0;i<3;i++){M[i*4]=r[i]*sx+f[i]*off[0];M[i*4+1]=u[i]*sy+f[i]*off[1];M[i*4+2]=f[i]*A;M[i*4+3]=f[i]}
+  const de=dt(f,e);M[12]=-dt(r,e)*sx-de*off[0];M[13]=-dt(u,e)*sy-de*off[1];M[14]=-de*A+B;M[15]=-de;
+  return view={M,r,u,f,e,off,tn:[th*as,th]}}
+ function size(){const d=Math.min(devicePixelRatio||1,2);W=cv.width=Math.max(1,innerWidth*d);H=cv.height=Math.max(1,innerHeight*d)}
+ const ro=new ResizeObserver(size);ro.observe(cv);size();
+ let last=0,clock=0;
+ function frame(now){
+  requestAnimationFrame(frame);
+  const dt=Math.min(.05,(now-last)/1000);last=now;if(!calm)clock+=dt;
+  if(m<1){m=Math.min(1,m+(calm?1:dt/dur));if(m===1){document.body.classList.remove('busy');$('turn').disabled=false}}
+  glow*=.96;const e=1-Math.pow(.02,dt);
+  yaw+=(tyaw+(calm?0:.16*Math.sin(clock*.22))-yaw)*e;pit+=(tpit-pit)*e;
+  mo+=((id==='moon'||id==='star'?0:1)-mo)*e*.6;for(let i=0;i<3;i++)tint[i]+=(TINT[id][i]-tint[i])*e*.6;
+  const c=camera(),px=H*.042*(innerWidth>820?1:.72);
+  gl.viewport(0,0,W,H);gl.disable(gl.BLEND);
+  gl.useProgram(skyP.p);let u=skyP.u;gl.uniform3fv(u.rt,c.r);gl.uniform3fv(u.up,c.u);gl.uniform3fv(u.fw,c.f);gl.uniform2fv(u.tn,c.tn);gl.uniform2fv(u.off,c.off);gl.uniform1f(u.mo,mo);gl.uniform1f(u.disc,innerWidth>820?1:0);gl.uniform3fv(u.tint,tint);
+  const wide=innerWidth>820,md=wide?[-.33,.115,-.94]:[-.1,.12,-.97],ml=Math.hypot(...md);gl.uniform3fv(u.md,md.map(x=>x/ml));at(bQuad,skyP.a('g'),2,2,0);gl.drawArrays(gl.TRIANGLES,0,3);
+  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
+  const base=(P)=>{gl.useProgram(P.p);gl.uniformMatrix4fv(P.u.vp,false,c.M);gl.uniform1f(P.u.t,clock);gl.uniform1f(P.u.px,px);if(P.u['rip[0]'])gl.uniform4fv(P.u['rip[0]'],rips)};
+  base(starP);at(bStar,starP.a('g'),4,4,0);gl.drawArrays(gl.POINTS,0,stars.length/4);
+  base(seaP);gl.uniform3fv(seaP.u.tint,tint);gl.uniform1f(seaP.u.moon,wide?-1:-.3);at(bSea,seaP.a('g'),2,2,0);gl.drawArrays(gl.POINTS,0,sea.length/2);
+  base(dustP);u=dustP.u;gl.uniform1f(u.m,m);gl.uniform1f(u.glow,glow);
+  for(const[b,x]of[[bA,'a'],[bB,'b']]){at(b,dustP.a('p'+x),3,F,0);at(b,dustP.a('c'+x),3,F,3);at(b,dustP.a('s'+x),2,F,6)}
+  gl.uniform1f(u.mir,1);gl.drawArrays(gl.POINTS,0,N);gl.uniform1f(u.mir,0);gl.drawArrays(gl.POINTS,0,N);
+  const on=id==='star'&&sd==='b'&&m>.8;
+  for(const[p,el,k]of labs){el.style.opacity=on?1:0;if(on){const M=c.M,w=M[3]*p[0]+M[7]*p[1]+M[11]*p[2]+M[15],x=(M[0]*p[0]+M[4]*p[1]+M[8]*p[2]+M[12])/w,y=(M[1]*p[0]+M[5]*p[1]+M[9]*p[2]+M[13])/w;
+   const X=(x+1)/2*innerWidth,Y=(1-y)/2*innerHeight,w2=el.offsetWidth/2;el.style.transform=`translate(${Math.max(8,Math.min(innerWidth-2*w2-8,X-w2+(k==='dub'?34:k==='mer'?-20:0)))}px,${Y+(k==='alk'||k==='pol'?-46:24)}px)`}}
+ }
+ /* السحب واللمس */
+ let drag=null;
+ cv.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,yw:tyaw,pt:tpit,mv:0};cv.setPointerCapture(e.pointerId)};
+ cv.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.mv=Math.max(drag.mv,Math.hypot(dx,dy));tyaw=Math.max(-1.1,Math.min(1.1,drag.yw-dx*.006));tpit=Math.max(.04,Math.min(.8,drag.pt+dy*.004))};
+ cv.onpointercancel=()=>drag=null;
+ cv.onpointerup=e=>{if(drag&&drag.mv<6){const v=view,x=(e.clientX/innerWidth*2-1-v.off[0])*v.tn[0],y=(1-e.clientY/innerHeight*2-v.off[1])*v.tn[1],d=[0,1,2].map(i=>v.f[i]+v.r[i]*x+v.u[i]*y);
+   if(d[1]<-.01){const k=-v.e[1]/d[1];rips.set([v.e[0]+d[0]*k,v.e[2]+d[2]*k,clock,0],ri*4);ri=(ri+1)%4}}drag=null};
+ requestAnimationFrame(t=>{last=t;frame(t)});
+ return{busy:()=>m<1,pulse(){glow=1.1},
+  write(w){this.go('root','b',parts([[1,word(w,[...w].map((_,i)=>i),0,2.9,0,Math.min(2.7,3.1*4.2/Math.max(3,[...w].length)))]]))},
+  go(i,s,custom){id=i;sd=s;from=to;to=custom||get(i,s);for(const[b,d]of[[bA,from],[bB,to]]){gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,d,gl.DYNAMIC_DRAW)}
+   m=0;tyaw=0;tpit=i==='pearl'?.3:.16;document.body.classList.add('busy');$('turn').disabled=true}}
+}
+fromHash();paint();
+const wait=new Promise(r=>setTimeout(r,3500));
+Promise.race([document.fonts.load('800 170px Cairo','كتب').catch(()=>{}),wait]).then(()=>{
+ try{engine=start()}catch(e){console.error(e);$('nogl').hidden=false}});
+}
+</script>
+</body>
+</html>
